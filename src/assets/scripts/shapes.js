@@ -58,7 +58,7 @@ function strokeShape(ctx, x, y, width, height, radius, lineWidth, color) {
 
 function drawBarBackground(ctx, color, options) {
     const radius = options.barRadius * (20 / 12);
-    fillShape(ctx, 144, 60, 1172, 40, radius, color, 'soft');
+    fillShape(ctx, 144, 60, 1172, 40, radius, color, options.barFinish);
 }
 
 function drawBarFill(ctx, y, color, options) {
