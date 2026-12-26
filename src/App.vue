@@ -187,8 +187,6 @@
 
 <script>
 import Vue from 'vue'
-import axios from 'axios'
-import _ from 'lodash'
 import 'bulma'
 import 'bulma-divider'
 import './assets/glass.css'
@@ -207,7 +205,6 @@ import FileUploader from './components/FileUploader.vue'
 import countryList from './assets/scripts/countryList.js'
 import { addFontsToStyle, tier1_fonts, tier2_fonts, tier3_fonts } from './assets/scripts/fontsUtils.js'
 import themeDefaults from './assets/scripts/themeColors.js'
-import shake from './assets/scripts/shake.js'
 import { generateDownloadZip } from './assets/scripts/fileUtils.js'
 
 // Importing all icons that we'll need here
@@ -403,7 +400,7 @@ export default {
 
         onOsuUserIdInput() {
             const value = String(this.generatorFormData.osuUserId || '').trim();
-            const match = value.match(/(^\\d+$|\\/users\\/(\\d+)(?:\\/|$|[?#])/i);
+            const match = value.match(/(^\d+$|\/users\/(\d+)(?:\/|$|[?#])/i);
             const userId = match ? (match[2] || match[1]) : '';
 
             this.formStatus.avatarInputError = '';
@@ -526,7 +523,7 @@ body {
     padding: 28px;
     border: 1px solid var(--line);
     border-radius: 22px;
-    background: var(--card);
+    background: var(--glass);
     color: var(--text);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
@@ -635,7 +632,7 @@ body {
 #app .input:focus,
 #app .select select:focus {
     border-color: var(--accent);
-    background: var(--card);
+    background: var(--glass-thick);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
@@ -738,7 +735,7 @@ body {
     justify-content: center;
     margin: 0;
     padding: 14px;
-    border: 1px solid rgba(20, 24, 42, 0.07);
+    border: 1px solid var(--line);
     border-radius: 15px;
     box-shadow: none;
     transition: transform 160ms ease, box-shadow 160ms ease;
@@ -746,7 +743,7 @@ body {
 
 #column-right .tile.box:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(30, 34, 58, 0.12);
+    box-shadow: var(--glass-shadow);
 }
 
 #column-right .tile .level {
@@ -902,4 +899,78 @@ body {
         flex-direction: column;
     }
 }
+
+.field-hint {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+.bar-controls {
+    margin: 2px 0 20px;
+    padding: 17px 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--glass-refract);
+    -webkit-backdrop-filter: saturate(150%) blur(18px);
+    backdrop-filter: saturate(150%) blur(18px);
+}
+
+.bar-control-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 13px;
+}
+
+.bar-control-heading h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.bar-control-heading p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.bar-radius-value {
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.glass-range {
+    display: block;
+    width: 100%;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--accent);
+    background: transparent;
+    cursor: pointer;
+}
+
+.range-ends {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.bar-finish-select {
+    margin-top: 14px;
+}
+
+.bar-finish-select .field {
+    margin-bottom: 0;
+}
+
 </style>
