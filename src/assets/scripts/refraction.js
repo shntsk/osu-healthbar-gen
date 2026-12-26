@@ -321,17 +321,41 @@
     }
   }
 
+  // Mirror mode only needs a frame when layout can have changed. A permanent
+  // requestAnimationFrame loop forced a layout read on every idle frame.
+  var syncFrame = 0;
+
+  function syncMirrors() {
+    syncFrame = 0;
+    if (!mirrors.size) return;
+    mirrors.forEach(function (el) {
+      var st = observed.get(el);
+      if (st && st.mirror) syncMirror(el, st.mirror);
+    });
+  }
+
+  function scheduleSync() {
+    if (!mirrors.size || syncFrame) return;
+    syncFrame = requestAnimationFrame(syncMirrors);
+  }
+
   function startSync() {
     if (syncing) return;
     syncing = true;
-    (function frame() {
-      if (!mirrors.size) { syncing = false; return; }
-      mirrors.forEach(function (el) {
-        var st = observed.get(el);
-        if (st && st.mirror) syncMirror(el, st.mirror);
-      });
-      requestAnimationFrame(frame);
-    })();
+    window.addEventListener('scroll', scheduleSync, true);
+    window.addEventListener('resize', scheduleSync);
+    scheduleSync();
+  }
+
+  function stopSync() {
+    if (mirrors.size || !syncing) return;
+    window.removeEventListener('scroll', scheduleSync, true);
+    window.removeEventListener('resize', scheduleSync);
+    if (syncFrame) {
+      cancelAnimationFrame(syncFrame);
+      syncFrame = 0;
+    }
+    syncing = false;
   }
 
   function remove(el) {
@@ -345,6 +369,7 @@
       el.style.removeProperty('background-color');
       el.style.removeProperty('background-image');
       mirrors.delete(el);
+      stopSync();
     }
     el.style.removeProperty('backdrop-filter');
     el.style.removeProperty('-webkit-backdrop-filter');
@@ -362,6 +387,7 @@
   var ro = typeof ResizeObserver === 'function'
     ? new ResizeObserver(function (entries) {
         entries.forEach(function (e) { var m = modeFor(e.target); if (m) apply(e.target, m); });
+        scheduleSync();
       })
     : null;
 
@@ -380,6 +406,7 @@
       }
     });
     document.documentElement.classList.toggle('refraction-on', any);
+    scheduleSync();
   }
 
   /* Which mode an element is using right now: 'backdrop', 'mirror' or null. */

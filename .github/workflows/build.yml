@@ -5,6 +5,7 @@ on:
     branches:
       - master
       - "redesign/**"
+      - "design/**"
   pull_request:
     branches:
       - master
