@@ -400,7 +400,7 @@ export default {
 
         onOsuUserIdInput() {
             const value = String(this.generatorFormData.osuUserId || '').trim();
-            const match = value.match(/(^\d+$|\/users\/(\d+)(?:\/|$|[?#])/i);
+            const match = value.match(/(?:^(\d+)$|osu\.ppy\.sh\/users\/(\d+)(?:\/|$|[?#]))/i);
             const userId = match ? (match[2] || match[1]) : '';
 
             this.formStatus.avatarInputError = '';
