@@ -1,19 +1,25 @@
 <template>
-    <section id="section-hero" class="hero glass" data-refract>
-        <div :class="{ 'hero-body': true, 'lightson': lightsOn, 'lightsoff': !lightsOn }" id="canvas-hero">
-            <div class="preview-toolbar">
-                <div>
-                    <p class="preview-kicker">LIVE PREVIEW</p>
-                    <span class="preview-caption">Your healthbar updates as you edit.</span>
-                </div>
-                <button class="light-toggle" type="button" @click="toggleLights"
-                        :aria-label="lightsOn ? 'Turn preview lights off' : 'Turn preview lights on'">
-                    <font-awesome-icon icon="lightbulb"/>
-                    <span>{{ lightsOn ? 'Light mode' : 'Dark mode' }}</span>
-                </button>
+    <section class="preview-stage">
+        <div class="preview-stage-toolbar">
+            <div>
+                <span class="preview-label">Preview background</span>
+                <span class="preview-caption">Check the bar against different tones.</span>
             </div>
+            <div class="segmented preview-segmented" role="group" aria-label="Preview background">
+                <button type="button"
+                        :aria-pressed="!lightsOn"
+                        :class="{ selected: !lightsOn }"
+                        @click="setLightsOn(false)">Dark</button>
+                <button type="button"
+                        :aria-pressed="lightsOn"
+                        :class="{ selected: lightsOn }"
+                        @click="setLightsOn(true)">Light</button>
+            </div>
+        </div>
 
-            <div class="container preview-stage">
+        <div :class="{ 'preview-canvas-frame': true, 'lights-on': lightsOn, 'lights-off': !lightsOn }"
+             id="canvas-hero">
+            <div class="preview-canvas" id="preview-canvas">
                 <canvas id="layer-dummy" class="canvas-layer" width="1354" height="160"/>
                 <template-layer zindex="1"
                                 :template-name="templateBackground"
@@ -67,132 +73,119 @@ import TextLayer from './layers/TextLayer.vue'
 import AvatarLayer from './layers/AvatarLayer.vue'
 
 export default {
-
     components: { FontAwesomeIcon, TemplateLayer, FlagLayer, TextLayer, AvatarLayer },
 
-    props: ['textToPrint', 'avatarShape', 'flagData', 'font', 'fontSize', 'colorAvatarBorder',
-            'colorBackground', 'colorForeground', 'colorBarBorder', 'colorFont', 'avatarUrl',
-            'fallbackText', 'barRadius', 'barFinish',
-            'templateAvatarBorder', 'templateBackground', 'templateForeground', 'templateForegroundPreview',
-            'templateBarBorder'],
+    props: [
+        'textToPrint', 'avatarShape', 'flagData', 'font', 'fontSize',
+        'colorAvatarBorder', 'colorBackground', 'colorForeground',
+        'colorBarBorder', 'colorFont', 'avatarUrl', 'fallbackText',
+        'barRadius', 'barFinish', 'templateAvatarBorder', 'templateBackground',
+        'templateForeground', 'templateForegroundPreview', 'templateBarBorder'
+    ],
 
     data() {
         return {
-            lightsOn: true,
-        }
+            lightsOn: false
+        };
     },
 
     methods: {
-        toggleLights() {
-            this.lightsOn = !this.lightsOn;
+        setLightsOn(value) {
+            this.lightsOn = value;
         }
     },
 
     computed: {
-        isFlagPresent: function() {
-            return !this.flagData.startsWith('none') && this.flagData.split("/")[1] !== '';
+        isFlagPresent() {
+            return !this.flagData.startsWith('none') && this.flagData.split('/')[1] !== '';
         }
     }
-    
 }
 </script>
 
 <style>
-#section-hero {
-    position: sticky;
-    position: -webkit-sticky;
-    top: 10px;
-    z-index: 10;
+.preview-stage {
+    min-width: 0;
 }
 
-#canvas-hero.hero-body {
-    padding: 12px;
-}
-
-.preview-toolbar {
+.preview-stage-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    margin: 0 auto 10px;
-    max-width: 1354px;
+    gap: 14px;
+    margin-bottom: 12px;
 }
 
-.preview-kicker {
-    margin: 0 0 3px;
-    color: var(--accent);
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.16em;
+.preview-stage-toolbar > div:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.preview-label {
+    color: var(--label);
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .preview-caption {
-    color: var(--muted);
+    color: var(--label-2);
     font-size: 11px;
 }
 
-.light-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 38px;
-    min-width: 38px;
-    padding: 0 12px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--glass-thick);
-    color: var(--text);
-    font: inherit;
-    font-size: 10px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 150ms ease, border-color 150ms ease;
+.preview-segmented {
+    flex: 0 0 auto;
 }
 
-.light-toggle:hover {
-    border-color: var(--accent);
+.preview-segmented button {
+    min-height: 34px;
+    min-width: 62px;
+    padding: 5px 13px;
+    font-size: 12px;
 }
 
-#canvas-hero .light-toggle svg {
-    position: static;
-    display: inline-block;
-    width: auto;
-    height: auto;
-    padding: 0;
-    border-radius: 0;
-    background: transparent;
-    color: inherit;
-    font-size: 14px;
+.preview-segmented button:active {
+    transform: scale(.97);
 }
 
-#canvas-hero .preview-stage.container {
+.preview-segmented button:focus-visible {
+    outline-offset: 1px;
+}
+
+.preview-canvas-frame {
+    width: 100%;
+    padding: 13px;
+    border-radius: var(--r-card);
+    overflow: hidden;
+    transition: background var(--dur-normal) var(--ease-out);
+}
+
+.preview-canvas-frame.lights-off {
+    background: #111116;
+}
+
+.preview-canvas-frame.lights-on {
+    background: #E7E7ED;
+}
+
+.preview-canvas {
     position: relative;
     width: 100%;
     max-width: 1354px;
     margin: 0 auto;
-    padding: 0;
-    border-radius: 18px;
+    aspect-ratio: 1354 / 160;
     overflow: hidden;
-    background: #dad8d8;
+    border-radius: 8px;
 }
 
-.lightsoff .preview-stage.container {
-    background: var(--preview-stage-dark);
-}
-
-.lightson .preview-stage.container {
-    background: var(--preview-stage-light);
-}
-
-.preview-stage .canvas-layer {
+.preview-canvas .canvas-layer {
     display: block;
     width: 100%;
     max-width: 100%;
     height: auto;
 }
 
-.preview-stage .canvas-drawable {
+.preview-canvas .canvas-drawable {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -200,26 +193,25 @@ export default {
 }
 
 @media (max-width: 640px) {
-    #canvas-hero.hero-body {
-        padding: 9px;
+    .preview-stage-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
     }
 
-    #section-hero {
-        margin-left: 7px;
-        margin-right: 7px;
+    .preview-canvas-frame {
+        padding: 7px;
+        border-radius: 13px;
     }
 
-    .preview-caption {
-        font-size: 10px;
+    .preview-canvas {
+        border-radius: 5px;
     }
+}
 
-    .light-toggle {
-        min-height: 34px;
-        padding: 0 10px;
-    }
-
-    .light-toggle span {
-        display: none;
+@media (prefers-reduced-motion: reduce) {
+    .preview-canvas-frame {
+        transition: none;
     }
 }
 </style>
