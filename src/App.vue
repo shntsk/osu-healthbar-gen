@@ -615,8 +615,8 @@ body {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #34d399;
-    box-shadow: 0 0 0 3px rgba(52, 211, 153, .12);
+    background: var(--label-3);
+    box-shadow: none;
 }
 
 .toolbar-download {
@@ -639,11 +639,16 @@ body {
     transition: background var(--dur-normal) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 
-.toolbar-download:hover {
+#button-download.button.is-link:hover {
     background: var(--tint-hover);
 }
 
-.toolbar-download:active {
+#button-download.button.is-link {
+    background: var(--tint);
+    color: var(--on-tint);
+}
+
+#button-download.button.is-link:active {
     transform: scale(.97);
 }
 
@@ -983,7 +988,7 @@ body {
 .palette-value {
     color: var(--label-3);
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 11px;
     font-variant-numeric: tabular-nums;
 }
 
@@ -1223,7 +1228,7 @@ body {
         transition: none;
     }
 
-    .toolbar-download:active {
+    #button-download.button.is-link:active {
         transform: none;
     }
 }
