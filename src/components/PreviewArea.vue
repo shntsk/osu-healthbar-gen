@@ -1,5 +1,5 @@
 <template>
-    <section id="section-hero" class="hero is-primary">
+    <section id="section-hero" class="hero glass" data-refract>
         <div :class="{'hero-body': true, 'lightson': lightsOn, 'lightsoff': !lightsOn}" id="canvas-hero">
             <font-awesome-icon icon="lightbulb" @click="toggleLights" />
             <div class="container">
@@ -7,28 +7,19 @@
                 <!-- Background -->
                 <template-layer zindex="1"
                                 :template-name="templateBackground"
-                                :color="colorBackground"
-                                :needs-dark-border="true"
-                                :content-start="{x:152, y:68}"
-                                :content-end="{x:1307, y:91}"/>
+                                :color="colorBackground"/>
                 <!-- HIDDEN Foreground -->
                 <template-layer :display="'none'"
                                 :template-name="templateForeground"
-                                :color="colorForeground"
-                                :content-start="{x:143, y:36}"
-                                :content-end="{x:1298, y:59}"/>
+                                :color="colorForeground"/>
                 <!-- Preview Foreground -->
                 <template-layer zindex="2"
                                 :template-name="templateForegroundPreview"
-                                :color="colorForeground"
-                                :content-start="{x:152, y:68}"
-                                :content-end="{x:932, y:91}"/>
+                                :color="colorForeground"/>
                 <!-- Bar border -->
                 <template-layer zindex="3"
                                 :template-name="templateBarBorder"
-                                :color="colorBarBorder"
-                                :content-start="{x:136, y:52}"
-                                :content-end="{x:1323, y:107}"/>
+                                :color="colorBarBorder"/>
                 <!-- Flag -->
                 <flag-layer zindex="4"
                             :flag-data="flagData"
@@ -53,10 +44,7 @@
                 <template-layer zindex="7"
                                 v-if="avatarShape !== 'none'"
                                 :template-name="templateAvatarBorder"
-                                :color="colorAvatarBorder"
-                                :placement-position="{x:17, y:14}"
-                                :content-start="{x:17, y:14}"
-                                :content-end="{x:152, y:149}"/>
+                                :color="colorAvatarBorder"/>
             </div>
         </div>
     </section>
