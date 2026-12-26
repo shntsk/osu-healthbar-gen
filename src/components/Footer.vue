@@ -2,64 +2,20 @@
     <footer class="footer" id="footer">
         <div class="columns">
             <div class="column">
-                <p>
-                    <font-awesome-icon icon="envelope" /> <a href="https://osu.ppy.sh/forum/ucp.php?i=pm&mode=compose&u=4780236" target="_blank">Contact me</a>
-                </p>
+                <p>Healthbar Studio</p>
             </div>
             <div class="column">
-                <div class="content has-text-centered">
-                    <p>Made with ❤️ by <a href="https://osu.ppy.sh/u/agubelu" target="_blank">agubelu</a></p>
-                </div>
+                <p>Made for osu! skin creators</p>
             </div>
             <div class="column">
-                <p>
-                    <a href="https://github.com/agubelu/osu-healthbar-gen" target="_blank">
-                        {{ this.starCount }} <font-awesome-icon icon="star" /> on GitHub
-                    </a>
-                    <font-awesome-icon :icon="['fab', 'github']" />
-                </p>
+                <p><a href="https://github.com/shntsk/osu-healthbar-gen" target="_blank" rel="noopener noreferrer">Source code on GitHub</a></p>
             </div>
         </div>
     </footer>
 </template>
 
 <script>
-import FontAwesomeIcon from '@fortawesome/vue-fontawesome'
-import axios from 'axios'
-
-export default { 
-
-    components: { FontAwesomeIcon },
-
-    data() {
-        return {
-            starCount: 0,
-        }
-    },
-
-    mounted() {
-        axios.get("https://api.github.com/repos/agubelu/osu-healthbar-gen")
-             .then(response => {
-                 this.starCount = response.data["stargazers_count"];
-             });
-    }
-
+export default {
+    name: 'PageFooter'
 }
 </script>
-
-<style>
-#footer {
-    background-color: #dad8d8;
-    padding-top: 10px;
-    padding-bottom: 0.8rem;
-}
-
-#footer > .container {
-    max-width: 1500px !important;
-}
-
-#footer a {
-    color: inherit;
-    text-decoration: underline;
-}
-</style>
