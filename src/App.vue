@@ -413,7 +413,16 @@ export default {
     mounted() {
         
         $(function() {
-            // Create the <style>
+            // Create the <style> tag for the @font-face's
+            // We bind it to onReady to make the fonts load after everything is ready
+            addFontsToStyle();
+        });
+
+    },
+};
+</script>
+
+<style>
 * {
     box-sizing: border-box;
 }
