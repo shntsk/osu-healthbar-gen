@@ -1,60 +1,105 @@
-// Healthbar pieces drawn on the 1354x160 (@2x) canvas. Positions match the old PNG templates.
-const rgb = (c, k = 0, a = 1) => {
-    // k > 0 lightens towards white, k < 0 darkens towards black
-    const t = k > 0 ? 255 : 0;
-    const m = v => Math.round(v + (t - v) * Math.abs(k));
-    return `rgba(${m(c.r)}, ${m(c.g)}, ${m(c.b)}, ${a})`;
+// Minimal healthbar templates rendered at 1354x160 (@2x).
+// Canvas dimensions and exported filenames remain osu! skin compatible.
+const rgb = (color, amount = 0, alpha = 1) => {
+    const target = amount >= 0 ? 255 : 0;
+    const strength = Math.abs(amount);
+    const channel = value => Math.round(value + (target - value) * strength);
+    return `rgba(${channel(color.r)}, ${channel(color.g)}, ${channel(color.b)}, ${alpha})`;
 };
 
-function pill(ctx, x, y, w, h, r, style) {
+function roundedPath(ctx, x, y, width, height, radius) {
+    const r = Math.max(0, Math.min(radius, width / 2, height / 2));
     ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
-    ctx.fillStyle = style;
+
+    if (r === 0) {
+        ctx.rect(x, y, width, height);
+        return;
+    }
+
+    if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(x, y, width, height, r);
+        return;
+    }
+
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + width - r, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + r);
+    ctx.lineTo(x + width, y + height - r);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
+    ctx.lineTo(x + r, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+}
+
+function fillShape(ctx, x, y, width, height, radius, color, finish) {
+    roundedPath(ctx, x, y, width, height, radius);
+
+    if (finish === 'soft') {
+        const gradient = ctx.createLinearGradient(0, y, 0, y + height);
+        gradient.addColorStop(0, rgb(color, 0.12));
+        gradient.addColorStop(1, rgb(color, -0.08));
+        ctx.fillStyle = gradient;
+    } else {
+        ctx.fillStyle = rgb(color);
+    }
+
     ctx.fill();
 }
 
-function gradient(ctx, y, h, top, bottom) {
-    const g = ctx.createLinearGradient(0, y, 0, y + h);
-    g.addColorStop(0, top);
-    g.addColorStop(1, bottom);
-    return g;
-}
-
-function fill(ctx, y, c) {
-    pill(ctx, y === 36 ? 143 : 152, y, 1156, 24, 12, gradient(ctx, y, 24, rgb(c, .35), rgb(c, -.12)));
-    // gloss
-    pill(ctx, y === 36 ? 153 : 162, y + 4, 1136, 6, 3, 'rgba(255, 255, 255, .35)');
-}
-
-function ring(ctx, x, y, w, h, r, width, c) {
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
-    ctx.lineWidth = width;
-    ctx.strokeStyle = rgb(c);
+function strokeShape(ctx, x, y, width, height, radius, lineWidth, color) {
+    if (lineWidth <= 0) return;
+    roundedPath(ctx, x, y, width, height, radius);
+    ctx.lineWidth = lineWidth;
+    ctx.strokeStyle = rgb(color);
     ctx.stroke();
 }
 
+function drawBarBackground(ctx, color, options) {
+    const radius = options.barRadius * (20 / 12);
+    fillShape(ctx, 144, 60, 1172, 40, radius, color, options.barFinish);
+}
+
+function drawBarFill(ctx, y, color, options) {
+    const x = y === 36 ? 143 : 152;
+    fillShape(ctx, x, y, 1156, 24, options.barRadius, color, options.barFinish);
+}
+
 const shapes = {
-    'background.png': (ctx, c) =>
-        pill(ctx, 144, 60, 1172, 40, 20, gradient(ctx, 60, 40, rgb(c, -.55), rgb(c, -.3))),
-    'foreground.png': (ctx, c) => fill(ctx, 36, c),
-    'foreground-preview.png': (ctx, c) => {
+    'background.png': drawBarBackground,
+    'foreground.png': drawBarFill,
+    'foreground-preview.png': (ctx, color, options) => {
         ctx.save();
         ctx.beginPath();
         ctx.rect(152, 68, 781, 24);
         ctx.clip();
-        fill(ctx, 68, c);
+        drawBarFill(ctx, 68, color, options);
         ctx.restore();
     },
-    'border.png': (ctx, c) => ring(ctx, 142, 58, 1176, 44, 22, 4, c),
-    'border-circle.png': (ctx, c) => ring(ctx, 19, 16, 130, 130, 65, 6, c),
-    'border-square.png': (ctx, c) => ring(ctx, 19, 16, 130, 130, 34, 6, c),
+    'border.png': (ctx, color, options) => {
+        const radius = options.barRadius * (22 / 12);
+        strokeShape(ctx, 142, 58, 1176, 44, radius, 2, color);
+    },
+    'border-circle.png': (ctx, color) => strokeShape(ctx, 19, 16, 130, 130, 65, 6, color),
+    'border-square.png': (ctx, color) => strokeShape(ctx, 19, 16, 130, 130, 32, 6, color)
 };
 
-function drawTemplate(canvas, name, color) {
+function drawTemplate(canvas, name, color, options) {
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    shapes[name](ctx, color);
+    const shape = shapes[name];
+    if (!shape) return;
+
+    const settings = Object.assign({
+        barRadius: 12,
+        barFinish: 'flat'
+    }, options || {});
+
+    shape(ctx, color, settings);
 }
 
 export { drawTemplate };

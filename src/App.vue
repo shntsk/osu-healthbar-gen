@@ -11,6 +11,9 @@
                       :colorBarBorder="generatorFormData.colorBarBorder"
                       :colorFont="generatorFormData.colorFont"
                       :avatar-url="customAvatarUrl || avatarUrl"
+                      :fallback-text="generatorFormData.username"
+                      :bar-radius="generatorFormData.barRadius"
+                      :bar-finish="generatorFormData.barFinish"
                       :templateAvatarBorder="templateAvatarBorder"
                       templateBackground="background.png"
                       templateForeground="foreground.png"
@@ -28,7 +31,7 @@
             </header>
 
             <div class="editor-grid">
-                <section class="editor-panel" id="column-left">
+                <section class="editor-panel glass" id="column-left" data-refract>
                     <div class="panel-heading">
                         <div>
                             <h2>Player details</h2>
@@ -40,20 +43,26 @@
                     <div class="field-grid">
                         <div class="field-slot span-7">
                             <text-input v-model="generatorFormData.username"
-                                        :errorstatus="formStatus.usernameInputStatus"
-                                        :errorstring="formStatus.usernameInputError"
-                                        :isloading="formStatus.usernameInputLoading"
-                                        :iconright="formStatus.usernameInputIcon"
                                         :autofocus="true"
-                                        label="Your osu! username:"
+                                        label="Displayed username:"
                                         iconleft="user"
-                                        @input="onUsernameInput"/>
+                                        placeholder="Username shown on the healthbar"/>
                         </div>
                         <div class="field-slot span-5">
                             <select-input v-model="generatorFormData.avatarShape"
                                           :options="selectOptions.avatarStyleOptions"
                                           iconleft="user-circle"
                                           label="Avatar style:"/>
+                        </div>
+                        <div class="field-slot span-12">
+                            <text-input v-model="generatorFormData.osuUserId"
+                                        label="osu! user ID or profile URL:"
+                                        iconleft="user-circle"
+                                        placeholder="123456 or https://osu.ppy.sh/users/123456"
+                                        :errorstring="formStatus.avatarInputError"
+                                        :errorstatus="formStatus.avatarInputError ? 'is-danger' : ''"
+                                        @input="onOsuUserIdInput"/>
+                            <p class="field-hint">Paste the numeric ID or profile link. The avatar loads directly from osu!'s image host.</p>
                         </div>
 
                         <div class="field-slot span-12">
@@ -115,7 +124,7 @@
                     </div>
                 </section>
 
-                <section class="appearance-panel" id="column-right">
+                <section class="appearance-panel glass" id="column-right" data-refract>
                     <div class="panel-heading">
                         <div>
                             <h2>Appearance</h2>
@@ -130,6 +139,23 @@
                                       iconleft="paint-brush"
                                       label="Color preset:"
                                       errorstring="Select a preset, then click any swatch to customize it."/>
+                    </div>
+                    <div class="bar-controls">
+                        <div class="bar-control-heading">
+                            <div>
+                                <h3>Healthbar shape</h3>
+                                <p>Adjust the corners and fill without adding visual clutter.</p>
+                            </div>
+                            <span class="bar-radius-value">{{ barRadiusLabel }}</span>
+                        </div>
+                        <input id="bar-radius" class="glass-range" type="range" min="0" max="12" step="1"
+                               v-model.number="generatorFormData.barRadius"/>
+                        <div class="range-ends"><span>Square</span><span>Pill</span></div>
+                        <div class="bar-finish-select">
+                            <select-input v-model="generatorFormData.barFinish"
+                                          :options="selectOptions.barFinishOptions"
+                                          label="Fill style:"/>
+                        </div>
                     </div>
 
                     <div class="color-grid">
@@ -161,8 +187,6 @@
 
 <script>
 import Vue from 'vue'
-import axios from 'axios'
-import _ from 'lodash'
 import 'bulma'
 import 'bulma-divider'
 import './assets/glass.css'
@@ -181,7 +205,6 @@ import FileUploader from './components/FileUploader.vue'
 import countryList from './assets/scripts/countryList.js'
 import { addFontsToStyle, tier1_fonts, tier2_fonts, tier3_fonts } from './assets/scripts/fontsUtils.js'
 import themeDefaults from './assets/scripts/themeColors.js'
-import shake from './assets/scripts/shake.js'
 import { generateDownloadZip } from './assets/scripts/fileUtils.js'
 
 // Importing all icons that we'll need here
@@ -202,7 +225,7 @@ export default {
             colorTheme: 'blue',
 
             // Current user's avatar
-            avatarUrl: 'https://agube.lu/generator/api/avatars/noone.png',
+            avatarUrl: '',
             // Custom avatar data URL
             customAvatarUrl: '',
             customAvatar: null,
@@ -210,10 +233,13 @@ export default {
             // Holds all raw values from the form
             generatorFormData: {
                 username: '',
+                osuUserId: '',
                 avatarShape: 'circle',
                 text: '',
                 flagStyle: 'new',
                 country: '',
+                barRadius: 12,
+                barFinish: 'flat',
                 selectedFont: 'arlrdbd',
                 fontSize: 30,
                 colorAvatarBorder: themeDefaults.blue.avatarBorder,
@@ -225,10 +251,7 @@ export default {
 
             // Variables to control the form status
             formStatus: {
-                usernameInputStatus: "is-focused",
-                usernameInputError: '',
-                usernameInputIcon: '',
-                usernameInputLoading: false,
+                avatarInputError: '',
                 loadedFontTier: 1,
             },
 
@@ -255,6 +278,10 @@ export default {
                     {value: 'pink', name: 'Pink'},
                     {value: 'brown', name: 'Brown'},
                     {value: 'white', name: 'White'},
+                ],
+                barFinishOptions: [
+                    {value: 'flat', name: 'Flat color'},
+                    {value: 'soft', name: 'Soft gradient'},
                 ],
             },
 
@@ -291,6 +318,13 @@ export default {
         // Returns the text that should be printed in the healthbar
         textToPrint: function() {
             return this.generatorFormData.text || this.generatorFormData.username;
+        },
+
+        barRadiusLabel: function() {
+            const radius = Number(this.generatorFormData.barRadius);
+            if (radius === 0) return 'Square';
+            if (radius >= 11) return 'Pill';
+            return 'Rounded';
         },
 
         // Returns the font list based on the font tier currently loaded
@@ -364,45 +398,17 @@ export default {
             }, 1500);
         },
 
-        getUserDataDebounced: _.debounce(function() {
-            let username = this.generatorFormData.username;
-            if(!username) return;
+        onOsuUserIdInput() {
+            const value = String(this.generatorFormData.osuUserId || '').trim();
+            const match = value.match(/(?:^(\d+)$|osu\.ppy\.sh\/users\/(\d+)(?:\/|$|[?#]))/i);
+            const userId = match ? (match[2] || match[1]) : '';
 
-            this.formStatus.usernameInputLoading = true;
+            this.formStatus.avatarInputError = '';
+            this.avatarUrl = userId ? 'https://a.ppy.sh/' + encodeURIComponent(userId) : '';
 
-            axios.get("https://agube.lu/generator/api/getUser?q=" + encodeURI(username))
-                 .then(response => {
-                    let userExists = response.data.exists;
-
-                    if(userExists) {
-                        this.formStatus.usernameInputStatus = 'is-success';
-                        this.formStatus.usernameInputIcon = 'check';
-                        this.formStatus.usernameInputLoading = false;
-                        this.generatorFormData.country = response.data.country;
-                        this.generatorFormData.username = response.data.username;
-                        this.avatarUrl = `https://agube.lu/generator/api/avatars/${response.data.id}.png`;
-                    } else {
-                        this.formStatus.usernameInputStatus = 'is-danger';
-                        this.formStatus.usernameInputError = 'User does not exist!';
-                        this.formStatus.usernameInputIcon = 'exclamation-triangle';
-                        this.formStatus.usernameInputLoading = false;
-
-                        shake($("#id-your-osu-username").parent());
-                    }
-                 })
-                 .catch(error => {
-                     alert(error);
-                 });
-        }, 750),
-
-        onUsernameInput() {
-            // Reset the status
-            this.formStatus.usernameInputStatus = '';
-            this.formStatus.usernameInputError = '';
-            this.formStatus.usernameInputIcon = '';
-            this.formStatus.usernameInputLoading = false;
-
-            this.getUserDataDebounced();
+            if (value && !userId) {
+                this.formStatus.avatarInputError = 'Could not find a numeric user ID. Paste the osu! profile URL or ID.';
+            }
         },
 
         onDirectDownload() {
@@ -435,7 +441,7 @@ body {
     min-height: 100%;
     margin: 0;
     overflow-x: hidden;
-    background: var(--bg);
+    background: transparent;
 }
 
 body {
@@ -517,9 +523,9 @@ body {
     padding: 28px;
     border: 1px solid var(--line);
     border-radius: 22px;
-    background: var(--card);
+    background: var(--glass);
     color: var(--text);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--glass-shadow);
 }
 
 .panel-heading {
@@ -626,7 +632,7 @@ body {
 #app .input:focus,
 #app .select select:focus {
     border-color: var(--accent);
-    background: var(--card);
+    background: var(--glass-thick);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent);
 }
 
@@ -729,7 +735,7 @@ body {
     justify-content: center;
     margin: 0;
     padding: 14px;
-    border: 1px solid rgba(20, 24, 42, 0.07);
+    border: 1px solid var(--line);
     border-radius: 15px;
     box-shadow: none;
     transition: transform 160ms ease, box-shadow 160ms ease;
@@ -737,7 +743,7 @@ body {
 
 #column-right .tile.box:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(30, 34, 58, 0.12);
+    box-shadow: var(--glass-shadow);
 }
 
 #column-right .tile .level {
@@ -893,4 +899,78 @@ body {
         flex-direction: column;
     }
 }
+
+.field-hint {
+    margin: 7px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+.bar-controls {
+    margin: 2px 0 20px;
+    padding: 17px 18px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--glass-refract);
+    -webkit-backdrop-filter: saturate(150%) blur(18px);
+    backdrop-filter: saturate(150%) blur(18px);
+}
+
+.bar-control-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 13px;
+}
+
+.bar-control-heading h3 {
+    margin: 0;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.bar-control-heading p {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.bar-radius-value {
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.glass-range {
+    display: block;
+    width: 100%;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--accent);
+    background: transparent;
+    cursor: pointer;
+}
+
+.range-ends {
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 9px;
+}
+
+.bar-finish-select {
+    margin-top: 14px;
+}
+
+.bar-finish-select .field {
+    margin-bottom: 0;
+}
+
 </style>

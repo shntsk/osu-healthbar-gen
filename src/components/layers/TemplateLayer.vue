@@ -20,6 +20,8 @@ export default {
             type: Object,
             default: () => ({r:50, g:100, b:200}),
         },
+        barRadius: { type: Number, default: 12 },
+        barFinish: { type: String, default: 'flat' },
     },
 
     computed: {
@@ -31,7 +33,10 @@ export default {
     methods: {
         draw() {
             drawTemplate(document.getElementById(this.componentId),
-                         this.templateName, this.color);
+                         this.templateName, this.color, {
+                             barRadius: this.barRadius,
+                             barFinish: this.barFinish
+                         });
         }
     },
 
@@ -42,6 +47,8 @@ export default {
     watch: {
         templateName: 'draw',
         color: 'draw',
+        barRadius: 'draw',
+        barFinish: 'draw',
     },
 }
 </script>
