@@ -27,6 +27,12 @@ export default {
         }
     },
 
+    data() {
+        return {
+            avatarRequestId: 0
+        };
+    },
+
     methods: {
         drawFallback(ctx) {
             ctx.save();
@@ -48,6 +54,7 @@ export default {
         },
 
         updateAvatar() {
+            const requestId = ++this.avatarRequestId;
             if (this.avatarShape === 'none') return;
 
             const canvas = document.getElementById(this.componentId);
@@ -62,8 +69,11 @@ export default {
             }
 
             const img = new Image();
+            // Must be set before src. The osu! image proxy supplies the CORS
+            // header required for a readable/exportable canvas.
             img.crossOrigin = 'anonymous';
             img.onload = () => {
+                if (requestId !== this.avatarRequestId) return;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 ctx.save();
                 roundedClip(ctx, 21, 18, 126, 126, this.roundRadius);
@@ -71,6 +81,7 @@ export default {
                 ctx.restore();
             };
             img.onerror = () => {
+                if (requestId !== this.avatarRequestId) return;
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 this.drawFallback(ctx);
             };
