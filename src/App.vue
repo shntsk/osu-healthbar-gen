@@ -441,7 +441,7 @@ body {
     min-height: 100%;
     margin: 0;
     overflow-x: hidden;
-    background: var(--bg);
+    background: transparent;
 }
 
 body {
@@ -525,7 +525,7 @@ body {
     border-radius: 22px;
     background: var(--glass);
     color: var(--text);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--glass-shadow);
 }
 
 .panel-heading {
