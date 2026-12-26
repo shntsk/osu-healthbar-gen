@@ -434,8 +434,8 @@ export default {
 
         onOsuUserIdInput() {
             const value = String(this.generatorFormData.osuUserId || '').trim();
-            const numericId = value.match(/^\\d+$/);
-            const profileUrl = value.match(/^(?:https?:\\/\\/)?(?:www\\.)?osu\\.ppy\\.sh\\/users\\/(\\d+)(?:[\\/?#].*)?$/i);
+            const numericId = value.match(/^\d+$/);
+            const profileUrl = value.match(/^(?:https?:\/\/)?(?:www\.)?osu\.ppy\.sh\/users\/(\d+)(?:[/?#].*)?$/i);
             const userId = numericId ? numericId[0] : (profileUrl ? profileUrl[1] : '');
 
             this.formStatus.avatarInputError = '';
