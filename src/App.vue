@@ -171,7 +171,7 @@
             <div class="is-divider"></div>
 
             <div id="columns-download" class="columns">
-                <div class="column is-one-third is-offset-one-third">
+                <div class="column is-one-third is-offset-one-third glass" data-refract>
                     <a id="button-download"
                        class="button is-link is-large"
                        @click="onDirectDownload">
@@ -196,6 +196,8 @@ import axios from 'axios'
 import _ from 'lodash'
 import 'bulma'
 import 'bulma-divider'
+import './assets/glass.css'
+import './assets/scripts/refraction.js'
 import FontAwesomeIcon from '@fortawesome/vue-fontawesome'
 
 import TextInput from './components/TextInput.vue'
@@ -442,7 +444,8 @@ export default {
     },
 
     mounted() {
-        
+        this.$nextTick(() => window.LiquidGlassRefraction.refresh());
+
         $(function() {
             // Create the <style> tag for the @font-face's
             // We bind it to onReady to make the fonts load after everything is ready
@@ -464,9 +467,7 @@ body {
 }
 
 #app {
-    font-family: 'arlrdbd';
     text-align: center;
-    background-color: #f3f3f3;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
@@ -509,11 +510,5 @@ body {
     width: 100%;
 }
 
-#button-download:hover {
-    background-color: #2568d3;
-}
 
-#button-download:active {
-    background-color: #225ebd;
-}
 </style>
