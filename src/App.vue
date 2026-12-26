@@ -75,7 +75,7 @@
 
             <div class="editor-grid">
                 <section class="editor-panel" id="column-left" aria-labelledby="player-title">
-                    <div class="panel-heading">
+                    <div class="editor-panel-heading">
                         <div>
                             <h2 id="player-title">Player details</h2>
                             <p>Choose the identity and information shown on the bar.</p>
@@ -158,7 +158,7 @@
                 </section>
 
                 <section class="appearance-panel" id="column-right" aria-labelledby="appearance-title">
-                    <div class="panel-heading">
+                    <div class="editor-panel-heading">
                         <div>
                             <h2 id="appearance-title">Appearance</h2>
                             <p>Keep the bar simple or give it a little more character.</p>
@@ -434,14 +434,21 @@ export default {
 
         onOsuUserIdInput() {
             const value = String(this.generatorFormData.osuUserId || '').trim();
-            const match = value.match(/(?:^(\d+)$|osu\.ppy\.sh\/users\/(\d+)(?:\/|$|[?#]))/i);
-            const userId = match ? (match[2] || match[1]) : '';
+            const numericId = value.match(/^\\d+$/);
+            const profileUrl = value.match(/^(?:https?:\\/\\/)?(?:www\\.)?osu\\.ppy\\.sh\\/users\\/(\\d+)(?:[\\/?#].*)?$/i);
+            const userId = numericId ? numericId[0] : (profileUrl ? profileUrl[1] : '');
 
             this.formStatus.avatarInputError = '';
-            this.avatarUrl = userId ? 'https://a.ppy.sh/' + encodeURIComponent(userId) : '';
+            // osu!'s image CDN does not send CORS headers. The dedicated osu!
+            // image proxy adds ACAO so the avatar can be drawn into our export
+            // canvas without tainting it.
+            this.avatarUrl = userId
+                ? 'https://mirror.hinamizawa.ai/v3/osu/beatmaps/proxy-image?url=' +
+                  encodeURIComponent('https://a.ppy.sh/' + userId)
+                : '';
 
             if (value && !userId) {
-                this.formStatus.avatarInputError = 'Could not find a numeric user ID. Paste the osu! profile URL or ID.';
+                this.formStatus.avatarInputError = 'Enter a numeric osu! user ID or a valid osu! profile URL.';
             }
         },
 
@@ -710,7 +717,7 @@ body {
 }
 
 .section-heading,
-.panel-heading {
+.editor-panel-heading {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -723,7 +730,7 @@ body {
 }
 
 .section-heading h2,
-.panel-heading h2 {
+.editor-panel-heading h2 {
     margin: 0;
     color: var(--label);
     font-size: 18px;
@@ -733,7 +740,7 @@ body {
 }
 
 .section-heading p,
-.panel-heading p {
+.editor-panel-heading p {
     margin: 5px 0 0;
     color: var(--label-2);
     font-size: 12px;
@@ -752,7 +759,7 @@ body {
     padding: 23px;
 }
 
-.panel-heading {
+.editor-panel-heading {
     margin-bottom: 21px;
 }
 
