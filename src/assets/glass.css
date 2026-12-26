@@ -549,6 +549,7 @@ body::before {
 /* osu! Healthbar Studio: keep the app in one deliberate dark appearance. */
 :root.dark {
   color-scheme: dark;
+  --toolbar-h: 74px;
   --ground: #111115;
   --ground-2: #0B0B0F;
   --surface: #1D1D22;
