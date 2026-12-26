@@ -17,16 +17,24 @@
                 <canvas id="layer-dummy" class="canvas-layer" width="1354" height="160"/>
                 <template-layer zindex="1"
                                 :template-name="templateBackground"
-                                :color="colorBackground"/>
+                                :color="colorBackground"
+                                :bar-radius="barRadius"
+                                :bar-finish="barFinish"/>
                 <template-layer :display="'none'"
                                 :template-name="templateForeground"
-                                :color="colorForeground"/>
+                                :color="colorForeground"
+                                :bar-radius="barRadius"
+                                :bar-finish="barFinish"/>
                 <template-layer zindex="2"
                                 :template-name="templateForegroundPreview"
-                                :color="colorForeground"/>
+                                :color="colorForeground"
+                                :bar-radius="barRadius"
+                                :bar-finish="barFinish"/>
                 <template-layer zindex="3"
                                 :template-name="templateBarBorder"
-                                :color="colorBarBorder"/>
+                                :color="colorBarBorder"
+                                :bar-radius="barRadius"
+                                :bar-finish="barFinish"/>
                 <flag-layer zindex="4"
                             :flag-data="flagData"
                             :is-avatar-present="avatarShape !== 'none'"/>
@@ -40,7 +48,8 @@
                 <avatar-layer zindex="6"
                               v-if="avatarShape !== 'none'"
                               :avatar-url="avatarUrl"
-                              :avatar-shape="avatarShape"/>
+                              :avatar-shape="avatarShape"
+                              :fallback-text="fallbackText"/>
                 <template-layer zindex="7"
                                 v-if="avatarShape !== 'none'"
                                 :template-name="templateAvatarBorder"
@@ -63,6 +72,7 @@ export default {
 
     props: ['textToPrint', 'avatarShape', 'flagData', 'font', 'fontSize', 'colorAvatarBorder',
             'colorBackground', 'colorForeground', 'colorBarBorder', 'colorFont', 'avatarUrl',
+            'fallbackText', 'barRadius', 'barFinish',
             'templateAvatarBorder', 'templateBackground', 'templateForeground', 'templateForegroundPreview',
             'templateBarBorder'],
 
@@ -168,11 +178,11 @@ export default {
 }
 
 .lightsoff .preview-stage.container {
-    background: #000;
+    background: var(--preview-stage-dark);
 }
 
 .lightson .preview-stage.container {
-    background: #dad8d8;
+    background: var(--preview-stage-light);
 }
 
 .preview-stage .canvas-layer {
