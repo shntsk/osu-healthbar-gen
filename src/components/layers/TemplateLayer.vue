@@ -7,7 +7,7 @@
 </template>
 
 <script>
-import { loadImageInCanvas, recolorCanvas } from '../../assets/scripts/canvasUtils.js'
+import { drawTemplate } from '../../assets/scripts/shapes.js'
 
 
 export default {
@@ -15,21 +15,7 @@ export default {
     props: {
         zindex: { default: 0 },
         templateName: { default: '' },
-        needsDarkBorder: { default: false },
         display: { default: '' },
-
-        placementPosition: { 
-            type: Object,
-            default: () => ({x:0, y:0}),
-        },
-        contentStart: {
-            type: Object,
-            default: () => ({x:0, y:0}),
-        },
-        contentEnd: {
-            type: Object,
-            default: () => ({x:1354, y:160}),
-        },
         color: {
             type: Object,
             default: () => ({r:50, g:100, b:200}),
@@ -43,42 +29,19 @@ export default {
     },
 
     methods: {
-        updateTemplate() {
-            loadImageInCanvas(
-                document.getElementById(this.componentId),
-                require("../../assets/templates/" + this.templateName),
-                this.placementPosition,
-                this.contentStart,
-                this.contentEnd,
-                this.color,
-                this.needsDarkBorder
-            );
-        },
-
-        recolorTemplate() {
-            recolorCanvas(
-                document.getElementById(this.componentId),
-                this.contentStart,
-                this.contentEnd,
-                this.color,
-                this.needsDarkBorder
-            );
+        draw() {
+            drawTemplate(document.getElementById(this.componentId),
+                         this.templateName, this.color);
         }
     },
 
     mounted() {
-        // Load the image into the canvas and recolor them
-        this.updateTemplate();
+        this.draw();
     },
 
     watch: {
-        templateName: function() {
-            this.updateTemplate();
-        },
-
-        color: function() {
-            this.recolorTemplate();
-        }
+        templateName: 'draw',
+        color: 'draw',
     },
 }
 </script>

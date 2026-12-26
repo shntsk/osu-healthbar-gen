@@ -47,7 +47,13 @@ export default {
 
             let img = new Image();
             img.onload = () => {
-                ctx.drawImage(img, this.isAvatarPresent ? 157 : 137, 20, 32, 22);
+                const x = this.isAvatarPresent ? 157 : 137;
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(x, 20, 32, 22, 5);
+                ctx.clip();
+                ctx.drawImage(img, x, 20, 32, 22);
+                ctx.restore();
             };
 
             img.crossOrigin="anonymous";

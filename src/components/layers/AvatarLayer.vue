@@ -23,7 +23,7 @@ export default {
         },
 
         roundRadius: function() {
-            return this.avatarShape === 'circle' ? 64 : 7;
+            return this.avatarShape === 'circle' ? 63 : 32;
         }
     },
 
